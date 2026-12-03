@@ -15,9 +15,9 @@ param location string
 @description('Tags for all resources')
 param tags object = {}
 
-@description('Application Insights instrumentation key — used to link this Foundry project to App Insights so the Foundry portal Traces view works')
+@description('Application Insights connection string — used to link this Foundry project to App Insights so the Foundry portal Traces view works')
 @secure()
-param appInsightsInstrumentationKey string
+param appInsightsConnectionString string
 
 @description('Application Insights resource ID — the target resource for the AppInsights connection')
 param appInsightsResourceId string
@@ -82,8 +82,15 @@ resource appInsightsConnection 'Microsoft.CognitiveServices/accounts/projects/co
     category: 'AppInsights'
     target: appInsightsResourceId
     authType: 'ApiKey'
+    isSharedToAll: false
     credentials: {
-      key: appInsightsInstrumentationKey
+      key: appInsightsConnectionString
+    }
+    // Foundry validation requires metadata.ResourceId for AppInsights connections;
+    // omitting it fails with "Required metadata property ResourceId is missing".
+    metadata: {
+      ApiType: 'Azure'
+      ResourceId: appInsightsResourceId
     }
   }
 }
